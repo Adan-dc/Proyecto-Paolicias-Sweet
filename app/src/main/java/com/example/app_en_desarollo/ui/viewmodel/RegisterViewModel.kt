@@ -91,7 +91,7 @@ class RegisterViewModel : ViewModel() {
             return
         }
 
-        if (!state.telefono.startsWith("+56 9") || state.telefono.length != 14) {
+        if (!telefonoRegistroValido(state.telefono)) {
             uiState = uiState.copy(
                 telefonoError = "El numero debe tener formato +56 9 XXXXXXXX"
             )
@@ -188,3 +188,6 @@ class RegisterViewModel : ViewModel() {
         }
     }
 }
+
+internal fun telefonoRegistroValido(telefono: String): Boolean =
+    telefono.startsWith("+56 9") && telefono.length == 14

@@ -129,26 +129,9 @@ class CatalogoViewModel : ViewModel(){
     fun cambiarCategoria(categoria: String) {
         categoriaSeleccionada = categoria
     }
-    private fun normalizar(texto: String): String {
-        return java.text.Normalizer.normalize(texto.trim(), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
-            .lowercase()
-    }
-    fun obtenerProductosFiltrados(): List<ProductosModel> {
-        val filtrados = mutableListOf<ProductosModel>()
-        val filtro = normalizar(categoriaSeleccionada)
+    fun obtenerProductosFiltrados(): List<ProductosModel> =
+        filtrarProductos(productos, seccionSeleccionada, categoriaSeleccionada)
 
-        for (producto in productos) {
-            if (producto.seccion == seccionSeleccionada &&
-                (categoriaSeleccionada == "Todas" ||
-                        normalizar(producto.tipo).startsWith(filtro))
-            ) {
-                filtrados.add(producto)
-            }
-        }
-
-        return filtrados
-    }
     fun buscarProducto(nombre: String): ProductosModel? {
         for (producto in productos) {
             if (producto.nombre == nombre) {
@@ -179,4 +162,25 @@ class CatalogoViewModel : ViewModel(){
 
     val totalProductos: Int
         get() = productosReserva.sumOf { it.producto.precio * it.cantidad }
+}
+
+private fun normalizar(texto: String): String {
+    return java.text.Normalizer.normalize(texto.trim(), java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+        .lowercase()
+}
+internal fun filtrarProductos(productos: List<ProductosModel>, seccionSeleccionada: String, categoriaSeleccionada: String): List<ProductosModel> {
+    val filtrados = mutableListOf<ProductosModel>()
+    val filtro = normalizar(categoriaSeleccionada)
+
+    for (producto in productos) {
+        if (producto.seccion == seccionSeleccionada &&
+            (categoriaSeleccionada == "Todas" ||
+                    normalizar(producto.tipo).startsWith(filtro))
+        ) {
+            filtrados.add(producto)
+        }
+    }
+
+    return filtrados
 }
